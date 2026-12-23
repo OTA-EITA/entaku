@@ -12,6 +12,17 @@
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.9 "Hiragino Sans","Noto Sans JP",system-ui,sans-serif}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #stage{background:var(--room);height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px 32px 24px;overflow:auto}
+/* 会議の一覧 */
+#tabs{display:none;flex:none;width:100%;max-width:1000px;gap:4px;margin-bottom:12px;overflow-x:auto;scrollbar-width:none;font-size:14px;line-height:1.4}
+.many #tabs{display:flex}
+#tabs button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;height:40px;white-space:nowrap}
+.tab{display:flex;flex:none;align-items:center;border-radius:4px;color:var(--sub)}
+.tab .name{padding:0 4px 0 12px;max-width:11em;overflow:hidden;text-overflow:ellipsis}
+.tab .x{width:32px;font-size:17px}
+.tab:hover{color:var(--ink)}.tab.cur{background:var(--field);color:var(--ink);font-weight:600}
+.tab.run .name::before,.tab.new .name::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--top);margin-right:7px}
+.tab.new .name::before{background:#4c6b4a}
+#tabs #add{flex:none;position:sticky;right:0;padding:0 12px;background:var(--room)}
 #room{flex:1 1 0;min-height:300px;width:100%;max-width:1000px}
 form{flex:none;width:100%;max-width:680px}
 body.met main{display:grid;grid-template-columns:minmax(420px,46%) minmax(0,1fr)}
@@ -41,7 +52,7 @@ select{font:inherit;color:var(--ink);background:none;border:0;border-bottom:1px 
 details{font-size:14px;margin-top:8px}summary{cursor:pointer;color:var(--sub);padding:6px 0}
 .role{display:grid;grid-template-columns:120px 1fr;align-items:center;gap:8px;margin-top:6px}
 .role input{font:inherit;color:inherit;background:var(--field);border:0;border-radius:3px;padding:8px 10px;min-width:0}
-:focus-visible{outline:2px solid #2a78d6;outline-offset:2px}
+:focus-visible{outline:2px solid #2a78d6;outline-offset:2px}textarea:focus-visible{outline:0}
 /* 議事録 */
 .ask{font:600 clamp(24px,2.3vw,32px)/1.6 var(--mincho);margin:104px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}.ask:first-child{margin-top:0}
 h2{font:600 17px/1.5 var(--mincho);margin:64px 0 8px}
@@ -56,13 +67,14 @@ article{padding:20px 0 24px;border-top:1px solid var(--line)}
 .sum ul{margin:0;padding-left:1.2em}.sum li{margin:4px 0}.sum li.in{margin-left:1.2em;list-style:circle}
 .sum small{display:block;color:var(--sub);margin-top:28px}
 @media(max-width:860px){body.met main{display:block}#stage{padding:12px 16px 20px}body.met #stage{position:static;height:auto}.met #room{flex:none;height:auto;min-height:0;aspect-ratio:800/700}#room text{font-size:24px}#room .pst,#room .cst{font-size:20px}.met #log{padding:40px 20px 96px}}
-@media(prefers-reduced-motion:no-preference){.dots circle{animation:blink 1.2s infinite}.dots circle:nth-of-type(2){animation-delay:.2s}.dots circle:nth-of-type(3){animation-delay:.4s}@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}}
+@media(prefers-reduced-motion:no-preference){.dots circle,.tab.run .name::before{animation:blink 1.2s infinite}.dots circle:nth-of-type(2){animation-delay:.2s}.dots circle:nth-of-type(3){animation-delay:.4s}@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:1}}}
 @media(prefers-reduced-motion:reduce){.fig{transition:none}}
 </style>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="word" viewBox="0 0 960.000000 1880.000000"><path transform="translate(0.000000,1880.000000) scale(0.100000,-0.100000)" d="M6768 18399 c-208 -22 -623 -154 -1038 -330 -586 -247 -813 -323 -1402 -469 -517 -127 -785 -224 -1048 -378 l-85 -50 -6 157 c-5 150 -7 161 -47 276 -53 153 -68 169 -187 197 -262 62 -473 -89 -542 -387 -25 -112 -23 -422 5 -741 39 -434 45 -607 33 -849 -46 -862 -248 -1945 -487 -2609 -15 -39 -39 -107 -54 -151 -117 -333 -240 -567 -535 -1015 -306 -464 -338 -522 -299 -537 19 -7 9 -17 375 377 424 456 532 594 717 919 282 496 567 1298 703 1976 17 86 48 289 84 560 62 462 75 557 105 755 50 331 78 529 95 675 9 77 18 141 19 142 1 1 53 7 116 13 270 26 461 73 978 240 106 34 195 61 197 58 2 -2 -9 -54 -25 -116 -45 -170 -68 -359 -80 -652 -13 -321 -63 -698 -117 -890 -43 -153 -144 -310 -290 -451 -90 -88 -104 -95 -288 -144 -523 -138 -847 -364 -715 -497 l31 -30 147 4 c213 7 380 51 787 208 309 119 385 147 564 207 273 91 428 124 916 198 615 93 749 130 913 250 l63 46 -5 -43 c-6 -44 -21 -213 -30 -348 -25 -338 -81 -922 -112 -1165 -29 -230 -94 -658 -125 -820 -83 -445 -141 -699 -167 -728 -21 -24 -54 -19 -198 28 -268 88 -396 166 -683 419 -57 50 -118 102 -135 116 -17 13 -71 60 -120 102 -92 81 -126 99 -151 78 -24 -20 -18 -44 28 -107 24 -32 71 -98 106 -148 35 -49 72 -101 82 -115 11 -14 39 -54 64 -90 166 -241 455 -597 626 -770 124 -125 168 -154 297 -195 290 -91 636 114 825 490 176 349 208 595 172 1292 -18 352 -15 657 15 1283 41 835 81 1174 231 1955 94 491 115 583 159 705 144 401 150 429 130 633 -11 116 -80 295 -132 348 -92 92 -284 139 -480 118z m-505 -740 c55 -14 139 -102 167 -176 53 -141 75 -348 67 -618 -7 -194 -14 -290 -67 -830 -16 -170 -33 -341 -36 -380 -8 -100 -9 -101 -47 -63 -25 25 -53 38 -118 56 -184 49 -245 35 -1026 -237 -296 -103 -905 -270 -938 -257 -22 8 -12 24 82 133 306 358 660 1258 663 1683 0 44 -10 100 -32 174 -35 121 -65 166 -124 188 l-35 12 63 19 c35 10 117 33 183 51 66 19 228 65 360 104 259 76 456 124 575 141 41 6 86 13 100 15 32 4 114 -3 163 -15z m429 -811 c-2 -40 -10 -131 -17 -202 -8 -71 -12 -133 -9 -138 5 -8 0 -55 -47 -423 -56 -444 -74 -612 -105 -980 -14 -176 -30 -329 -34 -340 -4 -11 -18 -166 -30 -345 -12 -179 -26 -334 -30 -345 -5 -13 -6 -3 -4 25 2 25 13 169 24 320 58 776 96 1190 140 1510 38 277 89 723 96 845 5 94 11 145 17 145 1 0 1 -33 -1 -72z m-702 -1441 c-25 -6 -47 -13 -50 -17 -7 -9 -225 -59 -284 -65 -26 -3 -73 -12 -104 -20 -31 -8 -58 -12 -60 -10 -6 6 141 43 303 75 22 4 67 15 100 23 84 22 97 25 120 25 11 0 0 -5 -25 -11z m-59 -91 c-16 -9 -19 -15 -11 -18 7 -2 -4 -4 -26 -4 -43 1 -416 -74 -424 -85 -3 -4 -32 -12 -65 -19 -61 -12 -282 -62 -475 -107 -58 -13 -124 -31 -148 -38 -23 -8 -62 -17 -86 -19 -24 -2 -63 -10 -87 -16 -24 -6 -62 -16 -84 -22 -22 -6 -91 -28 -153 -48 -62 -20 -110 -34 -105 -30 11 11 122 52 213 80 41 13 93 29 115 35 22 7 108 29 190 49 83 20 166 41 186 47 20 7 43 8 50 4 8 -5 11 -4 6 1 -9 10 281 77 301 69 7 -3 10 0 7 5 -4 6 6 10 22 10 15 0 44 5 63 10 19 6 103 24 185 41 83 17 186 39 230 49 104 23 129 24 96 6z m-3280 -835 c-6 -20 -13 -52 -15 -71 -6 -45 -16 -86 -65 -255 -67 -228 -215 -651 -261 -745 -15 -30 -35 -76 -45 -102 -10 -27 -21 -48 -26 -48 -4 0 -22 -37 -39 -82 -31 -81 -78 -178 -90 -188 -4 -3 -27 -45 -51 -93 -72 -144 -78 -155 -90 -163 -7 -4 -5 3 4 17 9 13 17 30 17 39 -1 8 -7 0 -15 -18 -8 -19 -19 -31 -25 -27 -8 5 -8 11 -1 19 6 7 30 57 53 112 24 54 51 110 59 124 17 26 107 259 152 390 14 41 32 95 40 120 9 25 21 64 28 88 9 30 15 39 22 30 6 -9 7 -7 3 6 -6 17 4 59 25 111 5 14 6 9 3 -15 l-4 -35 10 30 c6 17 20 62 32 100 11 39 24 79 29 90 14 33 0 -33 -20 -95 -10 -30 -33 -102 -51 -160 -78 -249 -246 -673 -320 -810 -21 -39 -25 -54 -10 -45 14 9 164 324 195 410 10 28 24 57 31 65 14 17 144 363 144 383 0 23 21 77 28 73 4 -2 8 10 8 27 1 16 9 36 17 42 9 6 23 37 31 68 8 30 25 86 39 124 13 37 27 85 31 105 4 21 13 44 22 52 8 8 19 34 24 58 5 24 18 75 29 113 21 69 37 132 48 190 3 17 8 24 11 16 2 -7 -1 -30 -7 -50z m-248 -351 c-8 -30 -19 -71 -23 -90 -5 -19 -14 -55 -21 -80 -6 -25 -11 -54 -11 -64 1 -19 -17 -96 -39 -164 -6 -21 -19 -62 -29 -92 -9 -30 -23 -74 -29 -97 -7 -24 -16 -43 -20 -43 -5 0 -14 -21 -21 -47 -18 -70 -82 -233 -91 -233 -5 0 -11 -17 -15 -37 -4 -21 -44 -126 -90 -233 -72 -171 -80 -197 -68 -211 20 -22 18 -32 -16 -70 -16 -19 -28 -39 -26 -46 3 -6 -12 -35 -33 -65 -21 -29 -38 -55 -38 -58 1 -5 -55 -90 -99 -150 -14 -19 -39 -48 -56 -65 -16 -16 -44 -49 -61 -74 -16 -24 -37 -51 -46 -60 -9 -9 -34 -38 -55 -64 -57 -69 -57 -49 0 25 75 96 93 121 103 143 5 11 18 29 30 39 11 11 21 23 21 29 0 5 11 22 25 39 14 16 25 35 25 42 0 7 9 21 19 30 11 10 25 32 32 49 7 18 19 40 27 49 17 20 92 178 92 194 0 6 9 23 21 38 11 14 28 49 38 76 10 27 20 48 22 45 7 -6 119 265 119 286 0 10 13 41 28 70 44 84 75 167 69 184 -4 8 2 34 13 57 10 24 21 61 24 83 5 40 10 61 41 170 10 33 28 100 41 149 13 49 28 92 32 95 5 3 12 21 16 39 3 17 9 47 12 65 4 17 12 39 19 47 7 8 16 25 20 38 14 47 13 15 -2 -38z m4042 -482 c-9 -101 -18 -237 -21 -302 -7 -231 -63 -799 -81 -829 -5 -9 -43 -173 -70 -310 -3 -15 -9 -29 -13 -32 -4 -3 -4 12 2 33 62 241 95 478 133 952 14 173 32 389 40 480 8 91 15 176 16 190 0 14 3 20 5 13 3 -7 -2 -94 -11 -195z m-52 -95 c-11 -286 -94 -988 -119 -1012 -3 -3 -4 3 -1 14 11 38 28 184 31 273 5 124 38 456 46 462 4 3 12 68 19 145 21 243 32 295 24 118z m167 -932 c-6 -23 -10 -47 -9 -54 2 -12 -3 -38 -28 -122 -52 -180 -156 -330 -266 -384 -101 -49 -300 -35 -422 29 -31 16 -75 35 -98 41 -23 6 -53 19 -67 28 -14 9 -51 30 -82 46 -32 16 -56 30 -54 32 2 2 30 -10 62 -27 32 -16 64 -30 70 -30 6 0 25 -7 41 -15 85 -43 309 -105 377 -105 85 0 203 53 264 119 33 36 112 164 112 183 0 5 11 28 24 51 13 23 36 90 52 150 15 59 29 105 31 103 2 -2 -1 -22 -7 -45z m-985 -511 c17 -11 37 -22 45 -26 8 -3 22 -9 30 -14 158 -93 268 -136 373 -146 37 -4 67 -11 67 -16 0 -6 8 -7 18 -3 13 4 14 3 6 -5 -50 -51 -275 -28 -344 35 -9 8 -22 15 -28 15 -12 0 -79 43 -167 106 -27 20 -49 43 -49 50 1 8 -2 11 -7 8 -5 -3 -23 6 -39 20 -59 49 8 32 95 -24z M4455 10451 c-156 -10 -184 -49 -277 -386 -52 -188 -42 -535 23 -815 38 -164 50 -311 60 -765 8 -351 14 -465 24 -481 15 -23 -45 -57 -220 -125 -100 -38 -376 -156 -515 -219 -58 -26 -137 -61 -177 -78 l-71 -30 -22 58 c-51 137 -188 200 -399 184 -155 -11 -173 -26 -225 -184 -96 -290 -88 -558 24 -810 21 -47 52 -139 69 -205 17 -66 43 -160 56 -210 14 -49 41 -162 60 -250 19 -88 39 -176 45 -195 6 -19 35 -156 65 -305 67 -329 108 -490 133 -524 50 -69 126 -72 199 -8 57 50 63 76 63 264 1 124 3 163 11 150 38 -65 272 -62 655 8 75 14 139 24 141 21 3 -3 0 -35 -5 -73 -24 -155 -22 -565 4 -734 l5 -36 -148 -36 c-81 -20 -191 -46 -243 -56 -52 -11 -140 -28 -195 -40 -55 -11 -174 -34 -265 -51 -91 -16 -181 -34 -200 -39 -36 -10 -156 -33 -520 -100 -382 -71 -458 -81 -750 -96 -63 -3 -191 -12 -285 -20 -93 -8 -226 -19 -295 -25 -292 -23 -600 -116 -764 -229 -65 -46 -211 -191 -245 -245 -85 -136 -96 -289 -25 -373 130 -154 342 -175 674 -68 152 49 359 134 575 235 114 54 302 135 525 228 185 77 441 153 815 242 389 92 391 92 680 151 453 91 676 131 683 124 4 -4 7 -89 6 -188 -1 -169 -9 -269 -64 -812 -36 -361 -62 -748 -75 -1135 -8 -234 -22 -516 -40 -790 -8 -124 -20 -299 -25 -390 -6 -91 -13 -185 -15 -210 -10 -89 43 -104 78 -23 204 466 407 1065 521 1533 113 468 132 626 146 1265 10 433 24 761 36 836 l6 35 87 17 c675 131 1049 198 1336 236 542 72 720 63 1355 -69 349 -72 670 -86 956 -41 174 27 241 67 293 175 26 52 47 252 37 336 -9 72 -65 281 -87 327 -117 242 -679 289 -1304 108 -48 -14 -200 -48 -339 -75 -228 -45 -357 -75 -576 -130 -41 -11 -167 -42 -280 -70 -199 -49 -309 -80 -570 -160 -232 -72 -364 -108 -590 -165 -124 -31 -232 -58 -241 -61 -14 -4 -15 2 -7 48 58 355 49 620 -26 754 -15 26 -23 51 -19 55 5 4 103 37 218 74 116 36 230 73 254 81 25 8 45 13 47 11 1 -1 -6 -41 -16 -89 -19 -92 -55 -411 -55 -487 1 -60 40 -96 99 -88 68 9 104 61 262 373 150 298 213 449 444 1069 144 387 212 544 292 676 298 490 363 765 253 1055 -59 155 -91 188 -216 213 -31 7 -79 21 -108 31 -78 30 -237 28 -366 -5 -195 -50 -419 -118 -489 -147 -39 -16 -159 -66 -266 -109 -107 -44 -292 -127 -410 -184 -118 -57 -215 -103 -217 -102 -1 1 18 85 43 187 24 102 66 281 93 398 27 117 50 215 52 217 2 1 117 24 254 50 340 63 584 126 1088 280 246 75 261 62 122 -95 -93 -105 -175 -210 -175 -224 0 -31 28 -39 62 -19 50 30 442 326 533 403 189 160 246 310 176 465 -42 91 -59 109 -166 162 l-90 46 -143 -7 c-163 -7 -230 -25 -380 -100 -90 -45 -324 -189 -377 -232 -64 -51 -145 -103 -270 -171 -166 -91 -545 -276 -551 -270 -3 3 20 69 51 148 161 411 193 617 123 794 -19 50 -43 114 -53 143 -22 69 -55 107 -125 142 -61 31 -174 61 -218 58 -15 -1 -67 -4 -117 -7z m1065 -2513 c128 -54 213 -261 211 -509 -2 -272 -62 -524 -236 -994 -37 -99 -72 -198 -79 -220 l-12 -39 -124 -18 c-69 -9 -192 -24 -275 -33 -256 -27 -681 -99 -832 -141 -35 -10 -29 19 10 48 17 13 154 102 302 197 404 260 666 443 730 512 116 126 101 267 -33 307 -128 39 -532 -24 -857 -133 -258 -86 -329 -116 -643 -272 -172 -85 -316 -153 -319 -149 -3 3 -1 167 5 363 6 197 8 390 4 430 l-8 71 156 42 c672 181 862 239 1272 388 457 167 612 199 728 150z m555 -590 c-7 -18 -16 -49 -19 -68 -10 -61 -120 -404 -176 -550 -12 -30 -30 -81 -41 -114 -10 -32 -32 -84 -48 -115 -16 -31 -35 -71 -42 -89 -6 -18 -13 -31 -15 -29 -5 4 21 75 46 126 12 24 30 69 40 100 11 31 26 76 36 101 9 25 18 56 21 70 7 38 69 218 96 280 13 30 32 87 41 125 10 39 22 78 27 87 5 10 9 22 9 28 0 15 28 80 34 80 3 0 -1 -15 -9 -32z m-1255 -741 c0 -44 -244 -224 -630 -468 -330 -208 -389 -243 -570 -338 -185 -97 -203 -110 -230 -154 -17 -28 -30 209 -30 554 l0 97 28 6 c15 3 153 26 307 51 430 68 609 109 900 205 186 61 225 69 225 47z m880 -146 c-4 -15 -13 -38 -19 -50 -7 -12 -11 -27 -9 -34 2 -11 -3 -28 -32 -102 -59 -152 -70 -185 -70 -211 0 -17 -4 -23 -12 -18 -10 5 -10 4 -2 -5 8 -9 4 -37 -18 -109 -60 -195 -82 -241 -85 -177 -1 19 1 33 5 31 4 -2 8 14 9 35 0 22 5 45 11 52 5 7 26 66 47 132 20 66 44 136 53 155 14 32 38 95 72 190 7 19 19 51 26 70 7 19 15 43 18 53 9 29 15 19 6 -12z m-87 -553 c7 -21 -15 -71 -44 -101 l-28 -28 20 58 c10 32 21 64 24 71 2 6 9 12 14 12 5 0 11 -6 14 -12z m2866 -494 c69 -19 132 -69 152 -121 16 -43 1 -39 -54 14 -28 27 -65 55 -82 61 -72 28 -288 38 -558 28 -40 -2 -63 0 -55 5 7 5 37 9 66 9 28 0 52 4 52 10 0 25 384 21 479 -6z m177 -64 c32 -48 27 -85 -7 -54 -45 41 -57 92 -22 94 2 0 15 -18 29 -40z m-339 -21 c15 -6 50 -15 78 -20 49 -9 155 -70 155 -89 0 -5 -12 0 -26 12 -69 61 -144 73 -449 73 -346 0 -463 -13 -1060 -111 -408 -67 -437 -72 -474 -83 -18 -6 -48 -10 -65 -9 -17 0 -56 -6 -86 -15 -68 -19 -150 -29 -129 -16 7 5 28 9 45 9 17 0 55 7 85 16 30 9 79 20 109 24 30 4 91 15 135 24 44 9 105 21 135 27 30 6 80 17 110 25 110 29 616 104 835 124 72 6 137 13 145 15 44 8 432 4 457 -6z m-67 -50 c139 9 265 -39 283 -109 7 -28 -3 -25 -60 13 -28 19 -72 39 -99 46 -27 7 -58 17 -69 23 -24 13 -440 12 -605 -2 -63 -6 -162 -14 -220 -20 -58 -5 -112 -9 -120 -8 -8 0 -44 -2 -80 -6 l-65 -6 78 14 c43 8 117 17 165 21 48 3 98 11 112 16 50 18 230 28 445 22 121 -3 227 -5 235 -4z m-130 -49 c145 -11 226 -26 251 -47 8 -7 22 -13 31 -13 8 0 34 -18 59 -41 29 -27 35 -36 19 -28 -23 11 -24 11 -11 -5 24 -29 5 -28 -56 3 -32 17 -90 37 -128 45 -121 24 -190 36 -217 36 -46 0 -68 13 -38 21 14 5 -96 6 -245 5 -156 -2 -247 0 -215 4 30 5 93 9 140 10 47 1 105 5 130 9 65 12 128 12 280 1z m-532 -58 c-21 -2 -38 -7 -38 -13 0 -5 -27 -9 -59 -9 -97 0 -507 -42 -681 -70 -63 -10 -132 -18 -154 -19 -21 0 -48 -3 -60 -6 -16 -5 -17 -4 -6 4 8 5 59 15 113 21 53 7 97 16 97 20 0 8 101 23 295 45 225 24 303 30 420 30 61 0 93 -1 73 -3z m-613 -7 c-5 -3 -82 -16 -170 -31 -88 -14 -180 -30 -205 -35 -25 -5 -67 -13 -95 -18 -27 -4 -117 -25 -200 -45 -443 -108 -522 -127 -538 -126 -11 0 -219 -50 -464 -111 -245 -60 -457 -108 -472 -107 -22 3 -20 5 14 12 22 4 241 56 487 116 246 61 456 110 465 110 10 0 99 20 198 44 217 54 443 106 505 116 25 5 72 13 105 20 183 36 408 70 370 55z m1340 -40 c62 -21 112 -51 125 -75 10 -19 -20 -18 -45 0 -18 14 -169 58 -272 81 -29 6 -53 13 -53 16 0 11 200 -7 245 -22z m-330 -65 c66 -7 149 -18 185 -26 66 -14 55 -13 -105 7 -107 14 -704 17 -965 6 -199 -8 -346 -24 -590 -61 -85 -13 -157 -22 -159 -20 -16 15 542 86 814 103 175 12 660 6 820 -9z m-1315 -86 c-8 -3 -80 -16 -160 -30 -80 -14 -165 -29 -190 -35 -25 -5 -70 -13 -100 -19 -30 -6 -75 -14 -100 -19 -25 -5 -79 -14 -120 -20 -41 -7 -115 -21 -165 -31 -49 -11 -144 -31 -210 -45 -233 -50 -442 -96 -590 -132 -164 -40 -247 -54 -239 -41 3 4 17 8 32 8 15 0 101 18 192 40 91 21 239 56 330 75 91 20 229 52 307 71 140 34 174 41 448 90 356 65 651 111 565 88z m520 -54 c58 -5 159 -14 225 -20 65 -6 122 -14 125 -19 3 -4 91 -17 195 -30 350 -40 380 -44 390 -52 6 -5 30 -11 53 -15 50 -8 56 -21 10 -18 -175 10 -523 51 -548 64 -8 4 -67 13 -130 20 -63 7 -119 16 -125 20 -36 28 -677 39 -865 15 l-35 -4 35 9 c34 8 260 28 390 33 154 7 180 7 280 -3z m1058 -56 c48 -24 43 -48 -9 -40 -51 8 -96 36 -77 47 20 13 52 11 86 -7z m-1043 -54 c88 -11 223 -32 300 -45 77 -13 177 -29 223 -36 46 -6 81 -14 78 -16 -2 -3 -69 5 -148 17 -79 12 -161 24 -183 26 -22 2 -105 13 -185 24 -444 61 -845 47 -1355 -50 -149 -28 -341 -61 -430 -74 -47 -7 -106 -18 -190 -36 -49 -10 -137 -29 -195 -40 -58 -12 -127 -27 -155 -33 -27 -5 -59 -11 -70 -13 -11 -1 -42 -6 -69 -10 -36 -5 -47 -4 -42 4 4 7 19 12 34 12 15 0 65 9 112 19 94 22 262 58 415 89 128 27 180 38 230 50 37 10 143 31 255 52 25 5 63 11 85 14 67 9 0 -10 -85 -24 -41 -7 -100 -18 -130 -25 -30 -7 -76 -16 -102 -20 -26 -3 -51 -11 -54 -17 -4 -6 -3 -8 3 -5 5 3 38 11 74 17 185 32 229 40 334 60 101 19 383 59 490 70 61 5 128 12 150 14 99 10 459 -4 610 -24z m878 -163 c37 -19 23 -27 -39 -23 -27 3 -67 5 -90 5 -22 1 -48 7 -57 14 -27 19 149 23 186 4z m-3953 -108 c-36 -10 -75 -19 -88 -19 -12 0 -48 -6 -80 -14 -31 -8 -95 -22 -142 -31 -47 -9 -101 -20 -119 -25 -19 -5 -37 -8 -39 -5 -5 5 52 20 158 40 125 24 207 42 275 58 88 21 111 19 35 -4z m70 -138 c0 -5 -17 -12 -37 -15 -21 -4 -67 -13 -103 -21 -36 -8 -92 -19 -125 -25 -33 -6 -89 -17 -125 -25 -36 -8 -82 -17 -102 -20 -20 -3 -50 -12 -65 -20 -15 -8 -41 -15 -57 -15 -16 0 -45 -4 -65 -9 -20 -5 -74 -17 -121 -26 -47 -9 -112 -23 -145 -30 -33 -7 -96 -21 -140 -30 -138 -29 -217 -46 -305 -67 -201 -46 -217 -50 -300 -63 -62 -11 -137 -29 -173 -41 -23 -8 -71 -21 -107 -28 -36 -8 -74 -17 -85 -21 -18 -6 -18 -5 -2 5 9 6 45 17 80 24 34 8 94 23 132 34 64 18 145 37 340 79 39 8 104 23 145 33 70 17 137 31 300 65 169 35 338 71 407 86 23 5 54 9 70 9 17 0 23 3 16 8 -7 4 25 15 75 26 48 9 116 24 152 31 36 8 99 19 140 26 41 6 95 17 120 24 55 16 80 18 80 6z m409 -1031 c-5 -79 -8 -149 -5 -156 8 -21 -38 -386 -51 -408 -4 -6 -20 -81 -35 -166 -15 -85 -25 -128 -23 -95 8 108 0 68 -70 -343 -8 -45 -16 -86 -19 -91 -3 -5 -7 -28 -10 -52 -7 -77 -36 -206 -104 -464 -26 -99 -51 -183 -59 -194 -2 -3 -10 4 -18 15 -14 18 -15 17 -4 -7 12 -29 -5 -114 -21 -104 -6 4 -10 -2 -11 -12 0 -16 -1 -16 -9 2 -6 17 -9 14 -15 -18 -4 -21 -9 -36 -12 -33 -2 2 11 69 31 148 42 171 69 307 111 548 9 52 21 108 26 124 12 38 11 66 -1 66 -5 0 -10 -12 -10 -27 0 -39 -27 -183 -35 -191 -4 -4 -4 4 -1 18 18 89 69 449 86 620 7 63 15 118 19 123 4 4 2 -39 -5 -95 -7 -56 -10 -106 -8 -110 3 -4 -2 -57 -11 -118 -16 -116 -18 -146 -10 -139 5 6 16 78 46 299 11 85 22 156 25 159 7 7 5 -11 -11 -129 -10 -68 -12 -116 -7 -126 10 -17 26 65 24 116 -2 23 -1 23 8 5 6 -14 7 -5 3 29 -5 39 -3 47 7 41 9 -5 11 -4 6 3 -4 6 2 94 14 194 11 101 24 219 29 263 8 74 9 70 5 -45 -2 -69 -8 -163 -14 -210 -19 -154 -22 -280 -6 -245 8 17 20 73 26 125 7 52 19 124 26 160 l13 65 -6 -55 c-6 -66 -6 -57 -3 -100 2 -35 2 -35 11 10 24 116 54 374 63 530 8 132 17 222 22 218 2 -3 -1 -69 -7 -148z m-253 -547 c-5 -175 -17 -313 -26 -313 -4 0 -11 -35 -14 -77 -4 -43 -14 -89 -22 -103 -11 -19 -13 -20 -10 -5 3 11 6 43 7 70 1 76 29 384 39 435 5 25 12 64 15 88 11 74 14 46 11 -95z m-132 -127 c-4 -21 -6 -80 -6 -130 1 -50 -6 -129 -14 -175 -8 -46 -14 -102 -14 -125 -1 -22 -6 -54 -13 -69 -10 -25 -12 -15 -11 70 2 133 24 394 35 415 5 9 9 41 10 70 1 51 1 52 10 18 5 -19 6 -52 3 -74z m-14 -586 c5 -33 -1 -121 -7 -117 -5 3 -8 -27 -7 -66 1 -40 -5 -128 -13 -197 -8 -69 -16 -152 -18 -185 -5 -78 -45 -297 -56 -310 -5 -5 -9 -19 -9 -31 0 -13 -5 -26 -11 -29 -7 -5 -8 4 -4 27 19 106 32 205 28 215 -3 6 0 45 6 85 6 40 13 114 16 163 6 98 29 298 44 385 5 30 10 80 11 110 l2 55 8 -45 c4 -25 9 -52 10 -60z M4350 2173 c-8 -51 -17 -93 -21 -93 -3 0 -10 -24 -13 -52 -4 -29 -10 -71 -13 -93 -2 -22 -20 -118 -39 -213 -19 -95 -32 -177 -29 -182 3 -5 3 -27 -1 -47 -6 -31 -8 -34 -15 -18 -5 12 -8 14 -8 5 0 -55 17 -52 33 5 10 33 19 66 21 73 3 6 0 12 -5 12 -6 0 -10 9 -10 21 0 11 4 18 9 15 4 -3 6 6 3 21 -3 16 -1 24 5 20 6 -4 8 4 5 20 -3 16 -1 24 5 20 12 -8 25 41 24 93 -1 27 1 32 10 20 8 -12 9 -11 5 5 -3 12 5 72 18 135 13 63 22 133 20 155 -3 34 -2 36 6 15 l10 -25 -4 28 c-2 15 0 44 3 65 4 20 4 48 1 62 -4 17 -10 -3 -20 -67z"/></symbol></svg>
 <main>
 <div id="stage">
   <h1>円卓</h1>
+  <nav id="tabs" aria-label="会議"></nav>
   <svg id="room" viewBox="0 0 800 700" role="group" aria-label="円卓の席">
     <g aria-hidden="true">
       <path d="M400 0v16" stroke="var(--rod)" stroke-width="2"/><rect x="338" y="14" width="124" height="7" rx="3.5" fill="var(--rod)"/>
@@ -94,10 +106,11 @@ article{padding:20px 0 24px;border-top:1px solid var(--line)}
 <script nonce="__NONCE__">
 const {token,seats}="__BOOT__"
 const $=s=>document.querySelector(s), el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-const by=id=>seats.find(s=>s.id===id), on=new Set(seats.filter(s=>s.ready).map(s=>s.id)), past=[]
-const plain=t=>t.replace(/\*\*([^*]+)\*\*/g,'$1'), note=(s,t)=>s.state.textContent=t, say=t=>$('#mid').textContent=t
+const by=id=>seats.find(s=>s.id===id)
+const plain=t=>t.replace(/\*\*([^*]+)\*\*/g,'$1')
 const colors=['#2f4a6d','#9a5b2e','#4c6b4a','#6a4560','#8a7a2c','#3f6f74','#8b3f4a','#5a5f66']
-let stop=null
+/* 会議ごとに、記録・席・書きかけの質問を持つ。画面に出ているのは cur だけ */
+let cur, meets=[]
 /* 手前の中央が自分。残りの席を机のまわりに等間隔で置く */
 const you={name:'あなた',color:'#5a5f66'}, all=[you,...seats], size=Math.min(1,6.5/all.length)
 all.forEach((s,i)=>{
@@ -116,50 +129,124 @@ all.forEach((s,i)=>{
   g.setAttribute('role','button');g.setAttribute('aria-label',s.name+(s.ready?'':' '+s.hint))
   if(!s.ready){g.setAttribute('aria-disabled','true');g.append(Object.assign(document.createElementNS('http://www.w3.org/2000/svg','title'),{textContent:s.hint}));return}
   g.setAttribute('tabindex','0')
-  g.onclick=()=>{if(stop)return;on.has(s.id)?on.delete(s.id):on.add(s.id);paint()}
+  g.onclick=()=>{if(cur.stop)return;cur.on.has(s.id)?cur.on.delete(s.id):cur.on.add(s.id);cur.seat[s.id]={};cur.mid=cur.on.size?'':'席を選んでください';show();save(cur)}
   g.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();g.onclick()}}
-  const l=el('label','role'),n=s.role=el('input');n.placeholder='例: 費用に厳しい経理';l.append(s.name,n);$('#roles').append(l)
+  const l=el('label','role'),n=s.role=el('input');n.placeholder='例: 費用に厳しい経理';n.maxLength=200;n.oninput=()=>{cur.roles[s.id]=n.value;save(cur)};l.append(s.name,n);$('#roles').append(l)
 })
-function paint(){seats.forEach(s=>{if(s.ready)s.el.setAttribute('aria-pressed',on.has(s.id));note(s,!s.ready?'空席':on.has(s.id)?'':'退席中')});if(!stop)say(on.size?'':'席を選んでください')}
-paint()
+const LIMIT=20, KEY='entaku:'
+function open(m={}){
+  const M={id:m.id??Date.now().toString(36)+Math.random().toString(36).slice(2,6),events:[],past:[],seat:{},log:el('div'),mid:'',y:0,draft:'',rounds:m.rounds??'2',roles:m.roles??{},
+    on:new Set(m.on?m.on.filter(id=>by(id)?.ready):seats.filter(s=>s.ready).map(s=>s.id)),stop:null,fresh:false}
+  seats.forEach(s=>M.seat[s.id]={})
+  for(const e of m.events??[])if(use[e.type]&&(!seatOf(e)||by(seatOf(e))))feed(M,e)
+  meets.push(M)
+  return M
+}
+const seatOf=e=>e.seat??e.turn?.seat
+/* 記録はこのブラウザの中だけに置く。会議ごとに分けるのは、窓を2つ開いても消し合わないため */
+function save(M){
+  if(!M.events.length)return
+  try{localStorage.setItem(KEY+M.id,JSON.stringify({id:M.id,rounds:M.rounds,roles:M.roles,on:[...M.on],events:M.events}))}catch{}
+}
+function load(){
+  try{
+    const ks=Object.keys(localStorage).filter(k=>k.startsWith(KEY)).sort()
+    ks.splice(0,Math.max(0,ks.length-LIMIT)).forEach(k=>localStorage.removeItem(k))
+    for(const k of ks)try{open(JSON.parse(localStorage.getItem(k)))}catch{localStorage.removeItem(k)}
+  }catch{}
+}
+/* 画面に出す */
+function show(){
+  const M=cur
+  document.body.classList.toggle('met',M.events.length>0);document.body.classList.toggle('busy',!!M.stop);document.body.classList.toggle('many',meets.length>1||M.events.length>0)
+  seats.forEach(s=>{
+    const v=M.seat[s.id], sit=M.on.has(s.id)
+    if(s.ready)s.el.setAttribute('aria-pressed',sit)
+    s.state.textContent=!s.ready?'空席':v.note||(sit?'':'退席中')
+    s.el.classList.toggle('talking',!!v.talking);s.el.classList.toggle('called',!!v.called);s.card?.classList.toggle('called',!!v.called)
+  })
+  $('#mid').textContent=M.mid;$('#go').textContent=M.stop?'止める':'聞く'
+}
+function tabs(){
+  $('#tabs').replaceChildren(...meets.map(M=>{
+    const t=el('div','tab'+(M===cur?' cur':'')+(M.stop?' run':M.fresh?' new':'')), title=M.title||'新しい会議', n=el('button','name',title), x=el('button','x','×')
+    n.title=title;if(M===cur)n.setAttribute('aria-current','true');if(M.stop||M.fresh)n.setAttribute('aria-label',title+(M.stop?'（進行中）':'（終わりました）'))
+    n.onclick=()=>go(M);x.setAttribute('aria-label',title+' を閉じる');x.onclick=()=>close(M);t.append(n,x);return t
+  }),Object.assign(el('button','','＋ 新しい会議'),{id:'add',onclick:()=>{go(meets.find(m=>!m.events.length&&!m.stop)??open());$('#q').focus()}}))
+  $('#tabs .cur')?.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function go(M){
+  if(cur){cur.y=scrollY;cur.draft=$('#q').value}
+  cur=M;M.fresh=false
+  $('#log').replaceChildren(M.log);$('#q').value=M.draft;$('#r').value=M.rounds
+  $('#q').placeholder=M.events.length?'続けて聞く。@haiku のように名指しもできます':'みんなに聞きたいことを書いてください'
+  seats.forEach(s=>{if(s.role)s.role.value=M.roles[s.id]??''})
+  show();tabs();scrollTo(0,M.y)
+}
+function close(M){
+  if(M.events.length&&!confirm(`「${M.title}」を閉じて、記録を消しますか？`))return
+  M.gone=true;M.stop?.abort();localStorage.removeItem(KEY+M.id)
+  const i=meets.indexOf(M);meets.splice(i,1)
+  if(M!==cur)return tabs()
+  cur=null;go(meets[i]??meets[i-1]??open())
+}
 /* 発言の中で名前を呼ばれた人の名札を明るくする */
-const call=(s,v)=>{s.el.classList.toggle('called',v);s.card?.classList.toggle('called',v)}
-const address=(from,text)=>seats.forEach(to=>{if(to!==from&&text.includes(to.short))call(to,true)})
-const hush=()=>seats.forEach(s=>call(s,false))
+const hush=M=>seats.forEach(s=>M.seat[s.id].called=false)
+const address=(M,from,text)=>seats.forEach(to=>{if(to.id!==from&&text.includes(to.short))M.seat[to.id].called=true})
+/* 届いた知らせを会議に反映する。読み込んだ記録も同じ道を通す */
+const use={
+  ask(M,e){M.title??=e.text.replace(/^(@[\w-]+\s*)+/,'')||e.text;M.v={cards:{},text:e.text};M.log.append(el('p','ask',e.text))},
+  round(M,e){M.log.append(el('h2','',e.label));M.v.cards={};hush(M);M.mid=e.label},
+  start(M,e){if(e.round>1)hush(M);const s=by(e.seat),a=el('article'),w=el('div','who',s.name);w.append(el('em'));a.style.setProperty('--c',s.color);a.append(w,el('div','body','…'));M.log.append(a);M.v.cards[s.id]=a;Object.assign(M.seat[s.id],{talking:true,note:'考え中'})},
+  text(M,e){M.v.cards[e.seat].lastChild.textContent=plain(e.text||'')||'…';M.seat[e.seat].note='発言中';if(e.round>1)address(M,e.seat,e.text||'')},
+  turn(M,{turn:t}){const c=M.v.cards[t.seat];c.lastChild.textContent=plain(t.text);M.v.only=t.text;if(t.round>1)address(M,t.seat,t.text);if(t.stance){const b=c.querySelector('em');b.textContent=t.stance;b.className=t.stance}M.seat[t.seat].talking=false;M.seat[t.seat].note=t.stance||''},
+  error(M,e){const c=M.v.cards[e.seat].lastChild;c.textContent='席を外しました: '+e.message;c.classList.add('err');Object.assign(M.seat[e.seat],{talking:false,note:'離席'})},
+  summary(M,e){const v=M.v;if(!v.sum){hush(M);M.log.append(el('h2','','結論'));const a=el('div','sum');v.sum=el('div');v.by=el('small');a.append(v.sum,v.by);M.log.append(a);M.mid='まとめています'}v.by.textContent='書記: '+e.by;minutes(v.sum,e.text);if(e.done)M.past.push({question:v.text,conclusion:e.text})},
+  end(M,e){hush(M);if(!M.v.sum)M.past.push({question:M.v.text,conclusion:M.v.only});M.mid=e.agreed?'全員が賛成しました':e.rounds>1?'意見が残りました':'答えがそろいました'},
+  fatal(M,e){M.log.append(el('p','err',e.message));hush(M);seats.forEach(s=>M.seat[s.id].talking=false);M.mid=e.short||'止まりました'}
+}
+function feed(M,e){
+  use[e.type]?.(M,e)
+  // 書きかけは残さない
+  if(e.type!=='text'&&!(e.type==='summary'&&!e.done)){M.events.push(e);return true}
+}
 function minutes(box,text){box.replaceChildren();let p=null,ul=null,head='';for(const l of plain(text).split('\n')){let m
   if(m=l.match(/^#{1,4}\s+(.*)/)){head=m[1];if(head!=='結論')box.append(el('h3','',head));p=ul=null}
   else if(m=l.match(/^(\s*)[-・*]\s+(.*)/)){if(!ul){ul=el('ul');box.append(ul)}ul.append(el('li',m[1]?'in':'',m[2]));p=null}
   else if(l.trim()){if(!p){p=el('div','body'+(head==='結論'?' lead':''));box.append(p)}p.textContent+=(p.textContent?'\n':'')+l;ul=null}}}
-$('#q').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!stop){e.preventDefault();$('#f').requestSubmit()}}
+$('#q').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey)&&!cur.stop){e.preventDefault();$('#f').requestSubmit()}}
+$('#r').onchange=()=>{cur.rounds=$('#r').value;save(cur)}
 $('#f').onsubmit=async e=>{
   e.preventDefault()
-  if(stop)return stop.abort()
-  const question=$('#q').value.trim(), log=$('#log')
+  const M=cur, question=$('#q').value.trim()
+  if(M.stop)return M.stop.abort()
   if(!question)return
-  if(!on.size)return say('席を選んでください')
-  document.body.classList.add('met','busy')
-  log.append(el('p','ask',question));if(past.length||innerWidth<=860)log.lastChild.scrollIntoView({block:'start'})
-  stop=new AbortController();$('#go').textContent='止める';paint()
-  let cards={},sum=null,only=''
-  const near=()=>innerHeight+scrollY>document.body.scrollHeight-160, talk=(s,v)=>s.el.classList.toggle('talking',v)
-  const on1={
-    round(e){log.append(el('h2','',e.label));cards={};hush();say(e.label)},
-    start(e){if(e.round>1)hush();const s=by(e.seat),a=el('article'),w=el('div','who',s.name);w.append(el('em'));a.style.setProperty('--c',s.color);a.append(w,el('div','body','…'));log.append(a);cards[s.id]=a;talk(s,true);note(s,'考え中')},
-    text(e){const s=by(e.seat);cards[s.id].lastChild.textContent=plain(e.text||'')||'…';note(s,'発言中');if(e.round>1)address(s,e.text||'')},
-    turn({turn:t}){const c=cards[t.seat],s=by(t.seat);c.lastChild.textContent=plain(t.text);only=t.text;if(t.round>1)address(s,t.text);if(t.stance){const b=c.querySelector('em');b.textContent=t.stance;b.className=t.stance}talk(s,false);note(s,t.stance||'')},
-    error(e){const s=by(e.seat),c=cards[s.id].lastChild;c.textContent='席を外しました: '+e.message;c.classList.add('err');talk(s,false);note(s,'離席')},
-    summary(e){if(!sum){hush();log.append(el('h2','','結論'));const a=el('div','sum');sum=el('div');a.append(sum,el('small','','書記: '+e.by));log.append(a);say('まとめています')}minutes(sum,e.text);if(e.done)past.push({question,conclusion:e.text})},
-    end(e){hush();if(!sum)past.push({question,conclusion:only});say(e.agreed?'全員が賛成しました':e.rounds>1?'意見が残りました':'答えがそろいました')},
-    fatal(e){log.append(el('p','err',e.message));say('止まりました')}
+  if(!M.on.size){M.mid='席を選んでください';return show()}
+  const body=JSON.stringify({question,rounds:+M.rounds,past:M.past.slice(-3),seats:[...M.on].map(id=>({id,role:(M.roles[id]??'').trim()}))})
+  M.stop=new AbortController();seats.forEach(s=>M.seat[s.id]={});M.mid=''
+  const follow=M.events.length>0
+  feed(M,{type:'ask',text:question});go(M);if(follow||innerWidth<=860)M.log.lastChild.scrollIntoView({block:'start'})
+  const take=e=>{
+    const here=M===cur, near=innerHeight+scrollY>document.body.scrollHeight-160
+    if(feed(M,e)&&!M.gone)save(M)
+    if(here){show();if(near)scrollTo(0,document.body.scrollHeight)}
   }
+  let sent=false
   try{
-    const r=await fetch('/api/ask',{method:'POST',signal:stop.signal,headers:{'content-type':'application/json','x-entaku-token':token},body:JSON.stringify({question,rounds:+$('#r').value,past,seats:seats.filter(s=>on.has(s.id)).map(s=>({id:s.id,role:s.role.value.trim()}))})})
+    const r=await fetch('/api/ask',{method:'POST',signal:M.stop.signal,headers:{'content-type':'application/json','x-entaku-token':token},body})
     if(!r.ok)throw new Error((await r.json()).error)
+    sent=true
     const rd=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf=''
-    for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;const ls=buf.split('\n');buf=ls.pop();for(const l of ls)if(l){const e=JSON.parse(l),n=near();on1[e.type]?.(e);if(n)scrollTo(0,document.body.scrollHeight)}}
-    $('#q').value='';$('#q').placeholder='続けて聞く。@haiku のように名指しもできます'
-  }catch(x){const t=x.name==='AbortError'?'止めました':x.message;log.append(el('p','err',t));say(t)}
-  stop=null;hush();$('#go').textContent='聞く';document.body.classList.remove('busy');seats.forEach(s=>s.el.classList.remove('talking'))
+    for(;;){const{value,done}=await rd.read();if(done)break;buf+=value;const ls=buf.split('\n');buf=ls.pop();for(const l of ls)if(l)take(JSON.parse(l))}
+  }catch(x){const t=x.name==='AbortError'?'止めました':x.message;take({type:'fatal',message:t,short:x.name==='AbortError'?t:''})}
+  if(M.gone)return
+  M.stop=null;M.fresh=M!==cur
+  // 始まらなかった質問は、書き直さずに送り直せるよう残す
+  if(M===cur){if(sent&&$('#q').value.trim()===question)$('#q').value='';$('#q').placeholder='続けて聞く。@haiku のように名指しもできます';show()}
+  else if(sent&&M.draft.trim()===question)M.draft=''
+  tabs()
 }
+addEventListener('beforeunload',e=>{if(meets.some(M=>M.stop))e.preventDefault()})
+load();go(meets.at(-1)??open())
 </script>
 </html>
