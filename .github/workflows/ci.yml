@@ -9,6 +9,9 @@ on:
 permissions:
   contents: read
 
+env:
+  VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'v0.0.0' }}
+
 jobs:
   test:
     strategy:
@@ -43,8 +46,7 @@ jobs:
           check-latest: true
       - name: Build packages
         run: |
-          case "$GITHUB_REF" in refs/tags/v*) version="${GITHUB_REF#refs/tags/v}" ;; *) version=0.0.0 ;; esac
-          python3 package.py "$version"
+          python3 package.py "${VERSION#v}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: dist
@@ -85,11 +87,12 @@ jobs:
         env:
           BIN: ${{ matrix.bin }}
         run: |
-          "$BIN" --version
+          test "$("$BIN" --version)" = "entaku ${VERSION#v}"
           "$BIN" --help
           "$BIN" --no-open --port 4801 &
           pid=$!
-          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4801/ | grep -q '<html'
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 -o page.html http://127.0.0.1:4801/
+          grep -q '<html' page.html
           kill "$pid"
 
   release:
