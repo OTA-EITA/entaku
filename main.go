@@ -22,10 +22,14 @@ import (
 
 const answerTimeout = 180 * time.Second
 
-// version はパッケージを作るときに入れる。go install で入れたときはモジュールの版を使う
-var version = moduleVersion()
+// version はパッケージを作るときに -X で入れる。関数で初期化すると、入れた値が消える
+var version string
 
-func moduleVersion() string {
+// currentVersion は、go install で入れたときはモジュールの版を返す
+func currentVersion() string {
+	if version != "" {
+		return version
+	}
 	if info, ok := debug.ReadBuildInfo(); ok {
 		return strings.TrimPrefix(info.Main.Version, "v")
 	}
@@ -67,7 +71,7 @@ func run(ctx context.Context, args []string) error {
 		words, rest = append(words, fs.Arg(0)), fs.Args()[1:]
 	}
 	if *showVersion {
-		fmt.Println("entaku", version)
+		fmt.Println("entaku", currentVersion())
 		return nil
 	}
 	if len(words) == 0 || slices.Equal(words, []string{"serve"}) {
