@@ -1,0 +1,5 @@
+/dist/
+/entaku
+/entaku.exe
+entaku.config.json
+*.log
