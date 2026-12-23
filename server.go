@@ -10,7 +10,6 @@ import (
 	"net"
 	"net/http"
 	"strings"
-	"sync"
 )
 
 //go:embed index.html
@@ -18,17 +17,20 @@ var page string
 
 const csp = "default-src 'none'; script-src 'nonce-%s'; style-src 'unsafe-inline'; connect-src 'self'; img-src data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 
+const maxMeetings = 3
+
 type app struct {
 	agents    []Agent
 	ask       Ask
 	available func(string) bool
 	// token は画面に埋める合い言葉。ほかのサイトから勝手に CLI を動かされないため
-	token   string
-	meeting sync.Mutex
+	token string
+	// rooms は同時に進める会議の数を抑える。利用枠を一度に使い切らないため
+	rooms chan struct{}
 }
 
 func newApp(agents []Agent, ask Ask, available func(string) bool) http.Handler {
-	a := &app{agents: agents, ask: ask, available: available, token: rand.Text()}
+	a := &app{agents: agents, ask: ask, available: available, token: rand.Text(), rooms: make(chan struct{}, maxMeetings)}
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /{$}", a.index)
 	mux.HandleFunc("POST /api/ask", a.discuss)
@@ -120,11 +122,13 @@ func (a *app) discuss(w http.ResponseWriter, r *http.Request) {
 	if body.Rounds != nil {
 		rounds = min(5, max(0, *body.Rounds))
 	}
-	if !a.meeting.TryLock() {
-		fail(w, 409, "別の会議が続いています")
+	select {
+	case a.rooms <- struct{}{}:
+		defer func() { <-a.rooms }()
+	default:
+		fail(w, 429, fmt.Sprintf("同時に進められる会議は%dつまでです。どれかが終わってから聞いてください", maxMeetings))
 		return
 	}
-	defer a.meeting.Unlock()
 
 	w.Header().Set("content-type", "application/x-ndjson; charset=utf-8")
 	w.Header().Set("cache-control", "no-store")

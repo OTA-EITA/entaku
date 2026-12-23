@@ -336,14 +336,19 @@ func TestServer(t *testing.T) {
 		}
 	}
 
-	// 止めている間は次の会議を断り、画面を閉じたら席が空く
+	// 上限まで同時に開け、その次は断り、1つ閉じたら空く
 	ctx, cancel := context.WithCancel(t.Context())
-	first := post(ctx, token, "localhost", `{"question":"待つ","seats":[{"id":"a"}]}`)
+	const wait = `{"question":"待つ","seats":[{"id":"a"}]}`
+	first := post(ctx, token, "localhost", wait)
 	<-block
+	for range maxMeetings - 1 {
+		defer post(t.Context(), token, "localhost", wait).Body.Close()
+		<-block
+	}
 	res = post(t.Context(), token, "localhost", ok)
 	res.Body.Close()
-	if res.StatusCode != 409 {
-		t.Errorf("同時に2つ開けた: %d", res.StatusCode)
+	if res.StatusCode != 429 {
+		t.Errorf("上限を超えて開けた: %d", res.StatusCode)
 	}
 	cancel()
 	first.Body.Close()
