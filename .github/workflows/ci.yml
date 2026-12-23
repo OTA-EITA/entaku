@@ -69,7 +69,7 @@ jobs:
             install: sudo installer -pkg entaku-*-macos.pkg -target /
             bin: entaku
           - os: windows-latest
-            install: unzip -q entaku-*-windows-amd64.zip
+            install: pwsh -c 'Expand-Archive entaku-*-windows-amd64.zip .'
             bin: ./entaku/entaku.exe
     runs-on: ${{ matrix.os }}
     timeout-minutes: 10
